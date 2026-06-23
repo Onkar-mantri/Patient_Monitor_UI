@@ -1596,33 +1596,7 @@
         const disconnectBtn = document.getElementById('btnDisconnect');
         const msg = document.getElementById('connectMsg');
 
-        //     inputs.forEach(input => {
-        //         // Tom Select hides the original input, handled via onChange callback above
-        //         if(input.id !== 'multi_tags') { 
-        //             input.addEventListener('input', validateForm);
-        //             input.addEventListener('change', validateForm);
-        //         }
-        //     });
 
-
-        // function validateForm() {
-        //         if(isConnected) return;
-        //         let isValid = true;
-
-        //         inputs.forEach(input => {
-        //             // 1. IGNORE the optional fields explicitly
-        //             if (input.id === 'notes' || input.id === 'multi_tags') return;
-
-        //             // 2. For everything else (Name, Date, etc.), check if empty
-        //             if (!input.value.trim()) {
-        //                 isValid = false;
-        //             }
-        //         });
-
-        //         // Enable button if valid
-        //         connectBtn.disabled = !isValid;
-        //         msg.style.display = isValid ? 'none' : 'block';
-        //     }
 
 
 
@@ -1685,67 +1659,7 @@
             createChart('chart3', '#dc2626')
         ];
 
-        // --- Serial Logic ---
-        // let port, reader;
 
-        // async function connectSerial() {
-        //     if (!navigator.serial) return alert("Browser not supported. Use Chrome/Edge.");
-
-        //     navigator.serial.addEventListener('disconnect', (event) => {
-        //         if (event.target === port) {
-        //             handleUnplug();
-        //         }
-        //     });
-
-        //     try {
-        //         port = await navigator.serial.requestPort();
-        //         await port.open({ baudRate: 115200 }); 
-        //         updateUIState(true);
-        //         readLoop();
-
-        //     } catch (err) { alert("Error connecting: " + err); }
-        // }
-        // async function connectSerial() {
-        //     try {
-        //         isManuallyDisconnected = false;
-
-        //         if (!port) {
-        //             port = await navigator.serial.requestPort();
-        //         }
-
-        //         await port.open({ baudRate: 115200 });
-
-        //         reader = port.readable.getReader();
-
-        //         updateStatus(true);
-        //         startReading();
-
-        //     } catch (err) {
-        //         console.error("Connect failed:", err);
-        //         showDisconnectedError();
-        //         startReconnectLoop();
-        //     }
-        // }
-
-        // async function connectSerial() {
-        //     try {
-        //         isManuallyDisconnected = false;
-
-        //         if (!port) {
-        //             port = await navigator.serial.requestPort();
-        //         }
-
-        //         await port.open({ baudRate: 115200 });
-        //         reader = port.readable.getReader();
-
-        //         updateStatus(true);
-        //         startReading();
-
-        //     } catch (err) {
-        //         console.error(err);
-        //         handleUnexpectedDisconnect();
-        //     }
-        // }
         async function connectSerial() {
             try {
                 isManuallyDisconnected = false;
@@ -1757,7 +1671,7 @@
                 await port.open({ baudRate: 115200 });
                 reader = port.readable.getReader();
 
-                updateStatus(true);
+                updateUIState(true);
                 startReading();
 
             } catch (err) {
@@ -1775,29 +1689,6 @@
         }
 
 
-        // async function startReading() {
-        //     const decoder = new TextDecoder();
-        //     let buffer = "";
-
-        //     try {
-        //         while (true) {
-        //             const { value, done } = await reader.read();
-        //             if (done) throw new Error("Stream closed");
-
-        //             buffer += decoder.decode(value, { stream: true });
-        //             const lines = buffer.split("\n");
-        //             buffer = lines.pop();
-
-        //             lines.forEach(parseIncomingData); // your existing parser
-        //         }
-        //     } catch (err) {
-        //         console.warn("Device disconnected:", err);
-        //         if (!isManuallyDisconnected) {
-        //             showDisconnectedError();
-        //             startReconnectLoop();
-        //         }
-        //     }
-        // }
         async function startReading() {
             const decoder = new TextDecoder();
             let buffer = "";
@@ -1824,43 +1715,11 @@
         }
 
 
-        // function parseIncomingData(line) {
-        //     // EXPECTED FORMAT: x,y,z
-        //     const parts = line.split(",");
-        //     if (parts.length !== 3) return;
-
-        //     const x = parseFloat(parts[0]);
-        //     const y = parseFloat(parts[1]);
-        //     const z = parseFloat(parts[2]);
-
-        //     if ([x, y, z].some(isNaN)) return;
-
-        //     pushData(chart1, x);
-        //     pushData(chart2, y);
-        //     pushData(chart3, z);
-        // }
-
-        // function pushData(chart, value) {
-        //     chart.data.labels.push("");
-
-        //     chart.data.datasets[0].data.push(value);
-
-        //     // keep last N points (prevents memory blow-up)
-        //     const MAX_POINTS = 200;
-        //     if (chart.data.labels.length > MAX_POINTS) {
-        //         chart.data.labels.shift();
-        //         chart.data.datasets[0].data.shift();
-        //     }
-
-        //     chart.update("none"); // fast update, no animation
-        // }
-
-
         function handleUnexpectedDisconnect() {
             if (isManuallyDisconnected) return;
 
-            updateStatus(false);
-            // showDisconnectedError();
+            updateUIState(false);
+            showDisconnectedError();
             startReconnectLoop();
         }
 
@@ -1876,7 +1735,7 @@
                         clearInterval(reconnectInterval);
                         reconnectInterval = null;
 
-                        updateStatus(true);
+                        updateUIState(true);
                         startReading();
                     }
                 } catch (e) {
@@ -1906,43 +1765,10 @@
                 console.warn(e);
             }
 
-            updateStatus(false);
+            updateUIState(false);
         }
 
-        // function updateStatus(connected) {
-        //     const badge = document.getElementById("statusBadge");
-        //     const btnConnect = document.getElementById("btnConnect");
-        //     const btnDisconnect = document.getElementById("btnDisconnect");
-
-        //     if (connected) {
-        //         badge.textContent = "CONNECTED";
-        //         badge.className = "badge on";
-        //         btnConnect.style.display = "none";
-        //         btnDisconnect.style.display = "inline-flex";
-        //     } else {
-        //         badge.textContent = "DISCONNECTED";
-        //         badge.className = "badge off";
-        //         btnConnect.style.display = "inline-flex";
-        //         btnDisconnect.style.display = "none";
-        //     }
-        // }
-        function updateStatus(connected) {
-            const badge = document.getElementById("statusBadge");
-            const btnConnect = document.getElementById("btnConnect");
-            const btnDisconnect = document.getElementById("btnDisconnect");
-
-            if (connected) {
-                badge.textContent = "CONNECTED";
-                badge.className = "badge on";
-                btnConnect.style.display = "none";
-                btnDisconnect.style.display = "inline-flex";
-            } else {
-                badge.textContent = "DISCONNECTED";
-                badge.className = "badge off";
-                btnConnect.style.display = "inline-flex";
-                btnDisconnect.style.display = "none";
-            }
-        }
+        
 
         function showDisconnectedError() {
             const badge = document.getElementById("statusBadge");
@@ -1950,36 +1776,6 @@
             badge.className = "badge off";
         }
 
-
-        // async function readLoop() {
-        //     const textDecoder = new TextDecoderStream();
-        //     const readableStreamClosed = port.readable.pipeTo(textDecoder.writable);
-        //     reader = textDecoder.readable.getReader();
-        //     let buffer = "";
-
-        //     try {
-        //         while (true) {
-        //             const { value, done } = await reader.read();
-        //             if (done) break;
-        //             if (value) {
-        //                 buffer += value;
-        //                 let lines = buffer.split('\n');
-        //                 buffer = lines.pop();
-        //                 lines.forEach(line => processData(line.trim()));
-        //             }
-        //         }
-        //     } catch (error) {
-        //         console.error("Read Error:", error);
-        //         handleUnplug();
-        //     } finally {
-        //         reader.releaseLock();
-        //         try {
-        //             await readableStreamClosed.catch(() => { });
-        //             await port.close();
-        //         } catch (e) { console.log("Port close error:", e); }
-        //         updateUIState(false);
-        //     }
-        // }
 
         function handleUnplug() {
             if (!isConnected) return;
@@ -2054,194 +1850,11 @@
             return dataArray.reduce((a, b) => a + b, 0) / n;
         }
 
-        // No normalisation
 
-        // function processData(csvString) {
-        //     console.log(csvString)
-        //     if (!csvString) return;
-        //     const values = csvString.split(',').map(Number);
-        //     if (values.length !== 3 || values.some(isNaN)) return;
 
-        //     const processed = values.map((v, i) => v - calibrationOffsets[i]);
-
-        //     const now = Date.now();
-        //     if (dataStartTime === null) dataStartTime = now;
-
-        //     const relativeSeconds = (now - dataStartTime) / 1000;
-        //     const timeLabel = relativeSeconds.toFixed(2);
-
-        //     charts.forEach((chart, i) => {
-        //         const data = chart.data.datasets[0].data;
-        //         const labels = chart.data.labels;
-        //         data.push(processed[i]); 
-        //         labels.push(timeLabel);
-
-        //         if (data.length > MAX_POINTS) {
-        //             data.shift();
-        //             labels.shift();
-        //         }
-        //         chart.update();
-        //     });
-
-        //     if (isRecording) {
-        //         recordedData.push({ 
-        //             timestamp: now, 
-        //             relativeTime: relativeSeconds,
-        //             values: processed 
-        //         });
-        //     }
-        // }
-
-        // 0 mean 1 variance
-
-        // function processData(csvString) {
-        //     if (!csvString) return;
-
-        //     // 1. Parse Data
-        //     let values = csvString.split(',').map(Number);
-        //     if (values.length !== 3 || values.some(isNaN)) {
-        //          // ... (Your existing JSON fallback logic here if needed) ...
-        //          try {
-        //             const json = JSON.parse(csvString);
-        //             values = [json.x || 0, json.y || 0, json.z || 0]; 
-        //         } catch (e) { return; }
-        //     }
-
-        //     // 2. Apply Calibration (Slope/Intercept) - The "Real" Value
-        //     const currentCalibrated = values.map((v, i) => {
-        //         return ((v * calibrationSlopes[i]) + calibrationIntercepts[i]) - calibrationOffsets[i];
-        //     });
-
-        //     // 3. Time Calculation
-        //     const now = Date.now();
-        //     if (dataStartTime === null) dataStartTime = now;
-        //     const relativeSeconds = (now - dataStartTime) / 1000;
-        //     const timeLabel = relativeSeconds.toFixed(2);
-
-        //     // 4. Update Window Buffer & Charts
-        //     charts.forEach((chart, i) => {
-        //         const rawBuffer = windowBuffer[i];
-
-        //         // Add new real value to buffer
-        //         rawBuffer.push(currentCalibrated[i]);
-
-        //         // Maintain window size (Remove old data)
-        //         if (rawBuffer.length > MAX_POINTS) {
-        //             rawBuffer.shift();
-        //         }
-
-        //         // --- NORMALIZATION STEP ---
-        //         // Calculate stats for the current window
-        //         const { mean, std } = calculateStats(rawBuffer);
-
-        //         // Create a new array where every point is normalized: (Value - Mean) / StdDev
-        //         // This ensures the displayed line always fits 0 mean / 1 variance
-        //         const normalizedData = rawBuffer.map(val => (val - mean) / std);
-
-        //         // Update Chart Data
-        //         chart.data.datasets[0].data = normalizedData;
-
-        //         // Handle Labels (Time)
-        //         // We need to sync labels with the buffer length
-        //         if (chart.data.labels.length < rawBuffer.length) {
-        //             chart.data.labels.push(timeLabel);
-        //         } else if (chart.data.labels.length > MAX_POINTS) {
-        //             chart.data.labels.shift();
-        //             chart.data.labels.push(timeLabel);
-        //         }
-
-        //         chart.update();
-        //     });
-
-        //     // 5. Save Data (Save the REAL values, not the normalized ones)
-        //     if (isRecording) {
-        //         recordedData.push({ 
-        //             timestamp: now, 
-        //             relativeTime: relativeSeconds,
-        //             values: currentCalibrated // Saving absolute data is safer for analysis later
-        //         });
-        //     }
-        // }
-
-        // 0 mean only
-        function getRobustLimits(dataArray) {
-            if (dataArray.length < 5) return { min: -Infinity, max: Infinity };
-
-            // 1. Find the Median
-            const sorted = [...dataArray].sort((a, b) => a - b);
-            const median = sorted[Math.floor(sorted.length / 2)];
-
-            // 2. Find the Median Absolute Deviation (MAD)
-            // How far is the "typical" point from the center?
-            const deviations = dataArray.map(v => Math.abs(v - median));
-            deviations.sort((a, b) => a - b);
-            const mad = deviations[Math.floor(deviations.length / 2)];
-
-            // 3. Define Thresholds
-            // A multiplier of 5 is usually generous enough for periodic signals 
-            // but tight enough to kill spikes. Adjust if needed.
-            const threshold = 5 * (mad || 1);
-
-            return {
-                min: median - threshold,
-                max: median + threshold
-            };
-        }
         function toggleViewMode() {
             isProcessedView = document.getElementById('viewToggle').checked;
         }
-
-        // function processData(csvString) {
-        //     try {
-        //         if (!csvString) return;
-        //         let values = csvString.split(',').map(Number);
-        //         if (values.length !== 3 || values.some(isNaN)) return;
-
-        //         // 1. Get Real Calibrated Value
-        //         const currentCalibrated = values.map((v, i) => {
-        //             return ((v * calibrationSlopes[i]) + calibrationIntercepts[i]) - calibrationOffsets[i];
-        //         });
-
-        //         const now = Date.now();
-        //         if (dataStartTime === null) dataStartTime = now;
-        //         const relativeSeconds = (now - dataStartTime) / 1000;
-        //         const timeLabel = relativeSeconds.toFixed(2);
-
-        //         // 2. Update Charts
-        //         charts.forEach((chart, i) => {
-        //             const rawBuffer = windowBuffer[i];
-
-        //             // Add new real value to history buffer
-        //             rawBuffer.push(currentCalibrated[i]);
-        //             if (rawBuffer.length > MAX_POINTS) rawBuffer.shift();
-
-        //             let finalPlotValue = currentCalibrated[i];
-
-        //             if (isProcessedView) {
-        //                 // Calculate Baseline (Mean) for centering without aggressive clipping
-        //                 const baseline = calculateMean(rawBuffer);
-        //                 finalPlotValue = currentCalibrated[i] - baseline;
-        //             }
-
-        //             chart.data.datasets[0].data.push(finalPlotValue);
-        //             chart.data.labels.push(timeLabel);
-
-        //             if (chart.data.labels.length > MAX_POINTS) {
-        //                 chart.data.datasets[0].data.shift();
-        //                 chart.data.labels.shift();
-        //             }
-
-        //             chart.update();
-        //         });
-
-        //         // 3. Save REAL Data (Raw/Calibrated, regardless of what is displayed)
-        //         if (isRecording) {
-        //             recordedData.push({ timestamp: now, relativeTime: relativeSeconds, values: currentCalibrated });
-        //         }
-        //     } catch (e) {
-        //         console.error("Processing Error:", e);
-        //     }
-        // }
 
 
 
@@ -2305,164 +1918,35 @@
         }
 
 
-        // function processData(csvString) {
-        //     try {
-        //         if (!csvString) return;
-        //         let values = csvString.split(',').map(Number);
-        //         if (values.length !== 3 || values.some(isNaN)) return;
 
-        //         // 1. Get Real Calibrated Value
-        //         const currentCalibrated = values.map((v, i) => {
-        //             return ((v * calibrationSlopes[i]) + calibrationIntercepts[i]) - calibrationOffsets[i];
-        //         });
+function toggleRecording() {
+    isRecording = !isRecording;
+    const btn = document.getElementById('btnRecord');
+    const timerDisplay = document.getElementById('recordTimer');
 
-        //         const now = Date.now();
-        //         if (dataStartTime === null) dataStartTime = now;
-        //         const relativeSeconds = (now - dataStartTime) / 1000;
-        //         const timeLabel = relativeSeconds.toFixed(2);
+    if (isRecording) {
+        recordedData = [];
+        btn.innerHTML = "<span>⏹</span> Stop";
+        btn.style.backgroundColor = "var(--error)"; // Use your CSS variables!
 
-        //         // 2. Update Charts with ROBUST CLAMPING
-        //         charts.forEach((chart, i) => {
-        //             const rawBuffer = windowBuffer[i];
-
-        //             // Add new real value to history buffer
-        //             rawBuffer.push(currentCalibrated[i]);
-        //             if (rawBuffer.length > MAX_POINTS) rawBuffer.shift();
-
-        //             // --- NEW LOGIC START ---
-
-        //             // 1. Calculate Baseline (Mean) for centering
-        //             const baseline = calculateMean(rawBuffer);
-
-        //             // 2. Calculate Robust Limits (ignores spikes)
-        //             const { min, max } = getRobustLimits(rawBuffer);
-
-        //             // 3. Get the plot value (centered)
-        //             let rawPlotValue = currentCalibrated[i];
-
-        //             // 4. CLAMP IT: If value is outside robust limits, replace it with the limit
-        //             // We clamp the RAW value before subtracting baseline to keep visual consistent
-        //             //if (rawPlotValue > max) rawPlotValue = max;
-        //             //if (rawPlotValue < min) rawPlotValue = min;
-
-        //             // 5. Final Plot Value
-        //             const finalPlotValue = rawPlotValue - baseline;
-
-        //             // --- NEW LOGIC END ---
-
-        //             chart.data.datasets[0].data.push(finalPlotValue);
-        //             chart.data.labels.push(timeLabel);
-
-        //             if (chart.data.labels.length > MAX_POINTS) {
-        //                 chart.data.datasets[0].data.shift();
-        //                 chart.data.labels.shift();
-        //             }
-
-        //             chart.update();
-        //         });
-
-        //         // 3. Save REAL Data (Raw/Calibrated, not baseline-subtracted)
-        //         if (isRecording) {
-        //             recordedData.push({ timestamp: now, relativeTime: relativeSeconds, values: currentCalibrated });
-        //         }
-        //     } catch (e) {
-        //         console.error("Processing Error:", e);
-        //     }
-        // }
-
-        function toggleRecording() {
-            isRecording = !isRecording;
-            const btn = document.getElementById('btnRecord');
-            const timerDisplay = document.getElementById('recordTimer');
-
-            if (isRecording) {
-                recordedData = [];
-                btn.textContent = "⏹ STOP RECORDING";
-                btn.style.backgroundColor = "#dc2626";
-                recordingStartTime = Date.now();
-                timerDisplay.textContent = "00:00";
-                timerInterval = setInterval(() => {
-                    const elapsed = Date.now() - recordingStartTime;
-                    const m = Math.floor(elapsed / 60000);
-                    const s = Math.floor((elapsed % 60000) / 1000);
-                    timerDisplay.textContent = (m < 10 ? '0' : '') + m + ":" + (s < 10 ? '0' : '') + s;
-                }, 1000);
-            } else {
-                clearInterval(timerInterval);
-                btn.textContent = "⏺ START NEW RECORDING";
-                btn.style.backgroundColor = "#16a34a";
-                document.getElementById('btnSave').disabled = false;
-            }
-        }
-
-
-        function toggleRecording() {
-            isRecording = !isRecording;
-            const btn = document.getElementById('btnRecord');
-            const timerDisplay = document.getElementById('recordTimer');
-
-            if (isRecording) {
-                recordedData = [];
-                btn.textContent = "⏹ STOP RECORDING";
-                btn.style.backgroundColor = "#dc2626";
-
-                recordingStartTime = Date.now();
-                timerDisplay.textContent = "00:00";
-                timerInterval = setInterval(() => {
-                    const elapsed = Date.now() - recordingStartTime;
-                    const minutes = Math.floor(elapsed / 60000);
-                    const seconds = Math.floor((elapsed % 60000) / 1000);
-                    timerDisplay.textContent =
-                        (minutes < 10 ? '0' : '') + minutes + ":" +
-                        (seconds < 10 ? '0' : '') + seconds;
-                }, 1000);
-            } else {
-                clearInterval(timerInterval);
-                btn.textContent = "⏺ START NEW RECORDING";
-                btn.style.backgroundColor = "#16a34a";
-                document.getElementById('btnSave').disabled = false;
-            }
-        }
-
-        // function calibrate() {
-        //     calibrationOffsets = charts.map(c => {
-        //         const data = c.data.datasets[0].data;
-        //         return data.length > 0 ? data[data.length - 1] : 0;
-        //     });
-        //     alert("Sensors Zeroed based on current values.");
-        // }
-
-        // function downloadJSON() {
-        //     if (recordedData.length === 0) return alert("No data recorded!");
-        //     const metaFields = {};
-
-        //     document.querySelectorAll('.auto-save').forEach(input => {
-        //         if (input.id === 'symptoms') {
-        //             metaFields[input.id] = tomSelectInstance.getValue();
-        //         } else {
-        //             metaFields[input.id] = input.value;
-        //         }
-        //     });
-
-        //     const exportObj = {
-        //         metadata: {
-        //             ...metaFields,
-        //             savedAt: new Date().toISOString(),
-        //             recordingDuration: document.getElementById('recordTimer').textContent,
-        //             sensorLabels: ["V", "P", "K"],
-        //             calibrationApplied: calibrationOffsets
-        //         },
-        //         data: recordedData
-        //     };
-
-        //     const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
-        //     const link = document.createElement("a");
-        //     link.href = URL.createObjectURL(blob);
-        //     link.download = (metaFields.experiment_name || "Experiment") + ".json";
-        //     document.body.appendChild(link);
-        //     link.click();
-        //     document.body.removeChild(link);
-        // }
+        recordingStartTime = Date.now();
+        timerDisplay.textContent = "00:00";
+        
+        timerInterval = setInterval(() => {
+            const elapsed = Date.now() - recordingStartTime;
+            const minutes = Math.floor(elapsed / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            timerDisplay.textContent = 
+                (minutes < 10 ? '0' : '') + minutes + ":" + 
+                (seconds < 10 ? '0' : '') + seconds;
+        }, 1000);
+    } else {
+        clearInterval(timerInterval);
+        btn.innerHTML = "<span>⏺</span> Record";
+        btn.style.backgroundColor = "var(--success)";
+        document.getElementById('btnSave').disabled = false;
+    }
+}
 
         function downloadJSON() {
             if (recordedData.length === 0) return alert("No data recorded!");
@@ -2509,5 +1993,4 @@
         }
     </script>
 </body>
-
 </html>
